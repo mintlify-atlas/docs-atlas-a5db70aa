@@ -1,0 +1,65 @@
+---
+title: "Contributing to Awakened PoE Trade"
+description: "Learn how the project is structured, what technologies power it, and how to get involved — from reporting bugs to submitting code changes."
+---
+
+Awakened PoE Trade is an open-source overlay tool for Path of Exile, licensed under MIT. It provides real-time price checking, map modifier analysis, stash search, and other in-game overlays — all driven by a two-process Electron application. Contributions of any size are welcome: bug reports, feature requests, documentation improvements, or pull requests against the codebase.
+
+## How to get involved
+
+The primary venue for all contributions is [GitHub Issues](https://github.com/SnosMe/awakened-poe-trade/issues). Before opening a new issue, search existing ones to avoid duplicates.
+
+<CardGroup cols={2}>
+  <Card title="Report a bug" icon="bug" href="https://github.com/SnosMe/awakened-poe-trade/issues/new">
+    Open a GitHub issue describing the problem, steps to reproduce, and your operating system. Include relevant log output if available.
+  </Card>
+  <Card title="Request a feature" icon="lightbulb" href="https://github.com/SnosMe/awakened-poe-trade/issues/new">
+    Open a GitHub issue describing the feature and why it would be useful. Check issue #22 for the ongoing discussion thread on enhancements.
+  </Card>
+  <Card title="Understand the architecture" icon="sitemap" href="/development/architecture">
+    Learn how the main process, renderer process, and IPC layer fit together before making code changes.
+  </Card>
+  <Card title="Build and run locally" icon="wrench" href="/development/building">
+    Set up a local development environment with step-by-step instructions for both terminals required.
+  </Card>
+</CardGroup>
+
+## Tech stack
+
+The application is split into two independently versioned packages that run simultaneously and communicate over a local WebSocket server.
+
+<CardGroup cols={2}>
+  <Card title="main/" icon="electron">
+    The Electron main process. Written in TypeScript, bundled with esbuild. Handles the app lifecycle, global keyboard shortcuts via `uiohook-napi`, the overlay window via `electron-overlay-window`, a built-in HTTP/WebSocket server, and trade API proxying.
+  </Card>
+  <Card title="renderer/" icon="vuejs">
+    The Vue 3 front-end. Bundled with Vite and styled with TailwindCSS. Implements all visible UI: price check, map check, settings, stash search, stopwatch, and the overlay widget system.
+  </Card>
+  <Card title="ipc/" icon="arrows-left-right">
+    A shared TypeScript package containing the IPC event and payload type definitions consumed by both `main/` and `renderer/`. No runtime code — types only.
+  </Card>
+  <Card title="TypeScript throughout" icon="code">
+    Both packages are written entirely in TypeScript. The renderer uses `vue-tsc` for type checking; the main process uses `tsc`. Lint is enforced in CI for the renderer via ESLint with Vue-specific rules.
+  </Card>
+</CardGroup>
+
+## Key dependencies
+
+| Package | Role |
+|---|---|
+| `electron` | Application shell and OS integration |
+| `uiohook-napi` | Global keyboard hook (shortcuts work even when the game has focus) |
+| `electron-overlay-window` | Transparent overlay anchored to the game window |
+| `ws` | WebSocket server that bridges main and renderer |
+| `electron-updater` | Auto-update logic with GitHub Releases as the update feed |
+| `vue` 3 | Reactive UI framework for the renderer |
+| `vite` | Dev server and production bundler for the renderer |
+| `tailwindcss` | Utility-first CSS for all renderer styling |
+
+## License
+
+Awakened PoE Trade is released under the [MIT License](https://github.com/SnosMe/awakened-poe-trade/blob/master/LICENSE). Contributions you submit are understood to be under the same license.
+
+<Note>
+The project acknowledges several upstream libraries including [libuiohook](https://github.com/kwhat/libuiohook), [RePoE](https://github.com/brather1ng/RePoE), [poeprices.info](https://www.poeprices.info/), and [poe.ninja](https://poe.ninja/).
+</Note>

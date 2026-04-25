@@ -1,0 +1,101 @@
+---
+title: "Overlay widgets: the APT in-game overlay system"
+description: "APT's overlay hosts draggable, persistent widgets — price check, stopwatch, image strips, stash search, and more — opened with Shift+Space."
+---
+
+Awakened PoE Trade's overlay is a transparent layer that sits on top of Path of Exile. It hosts a collection of independent widgets, each of which can be positioned anywhere on screen, persisted between sessions, and configured independently. Press `Shift + Space` to open the widget menu bar and manage what is visible.
+
+## Opening the overlay
+
+Pressing `Shift + Space` brings up the **WidgetMenu** — the main overlay menu bar. From here you can:
+
+- Toggle individual widgets on or off.
+- Open settings for a specific widget by clicking its edit icon.
+- Add new widget instances for types that support multiple copies.
+- Drag any widget to reposition it.
+
+Widget positions are defined by an **anchor** — a named position on the screen (`pos`), and `x`/`y` pixel offsets from that anchor. Positions persist between sessions.
+
+## Widget types
+
+### WidgetMenu
+
+The main overlay menu bar. It is always present and cannot be removed. You can set `alwaysShow: true` to keep the menu bar visible even when the overlay is not focused, or let it hide automatically. The menu bar itself is anchored with `pos`, `x`, and `y`.
+
+### PriceCheckWidget
+
+The price check window. This widget opens in response to the price check hotkeys (`Ctrl + D` or `Ctrl + Alt + D`) rather than from the widget menu. It is a single-instance widget. Configuration options are covered in full on the [Price Check](/features/price-check) page.
+
+### StopwatchWidget
+
+An in-game timer you can start, stop, and reset with configurable hotkeys.
+
+| Property | Description |
+|---|---|
+| `toggleKey` | Hotkey to start or stop the timer |
+| `resetKey` | Hotkey to reset the timer to zero |
+| `anchor` | Screen position (`pos`, `x`, `y`) |
+
+Place the stopwatch wherever it is least intrusive. Common placements are a corner of the screen away from the minimap and skill bar.
+
+### DelveGridWidget
+
+A Delve grid overlay that helps you navigate the Azurite Mine. Toggle it with a configurable `toggleKey`. It is a single-instance widget with no anchor property — it covers a fixed screen region relevant to the Delve UI.
+
+### ImageStripWidget
+
+A pinned strip of images loaded from URLs. Useful for keeping a reference image on screen — such as a map layout, a boss mechanic cheatsheet, or a crafting guide — without alt-tabbing.
+
+| Property | Description |
+|---|---|
+| `anchor` | Screen position (`pos`, `x`, `y`) |
+| `images` | Array of `{ id, url }` objects defining the images to display |
+
+Add as many images as you need. Each image entry has a numeric `id` and a `url` pointing to the image source.
+
+### ItemCheckWidget
+
+The item check widget provides map modifier analysis, item info display, and quick-access keys to external databases. It exposes a single `hotkey` field that triggers item/map check on the hovered item, plus optional key bindings for opening the item on the Path of Exile Wiki (`wikiKey`), poedb.com (`poedbKey`), craftofexile.com (`craftOfExileKey`), and a stash search shortcut (`stashSearchKey`). Map modifier rules are configured in the **Maps** section of Settings.
+
+### StashSearchWidget
+
+A search bar that highlights items in your stash tabs. Covered in detail on the [Stash Search](/features/stash-search) page. Supports multiple named search entries, each with an optional hotkey.
+
+## Widget flags
+
+Every widget carries a `wmFlags` array that controls how APT manages its visibility and interaction behaviour:
+
+| Flag | Effect |
+|---|---|
+| `uninitialized` | Widget has never been configured; APT treats it as unconfigured |
+| `menu::skip` | Widget is excluded from the overlay menu listing |
+| `has-browser` | Widget embeds a browser view (e.g., built-in trade browser) |
+| `invisible-on-blur` | Widget becomes invisible (but not hidden) when the overlay loses focus |
+| `hide-on-blur` | Widget hides entirely when the overlay loses focus |
+| `hide-on-focus` | Widget hides when the overlay gains focus (useful for always-behind elements) |
+| `ignore-ui-visibility` | Widget ignores the global UI visibility toggle |
+
+## Widget lifecycle
+
+Each widget has a `wmWants` field set to either `'show'` or `'hide'`. APT uses this to track the desired visibility state independently of the focus and blur flags. The `wmZorder` field controls stacking order: a number sets explicit z-order, `'exclusive'` brings the widget to the very front, and `null` uses the default order.
+
+## Adding and removing widgets
+
+<Steps>
+  <Step title="Open the overlay menu">
+    Press `Shift + Space` to open the overlay menu bar.
+  </Step>
+  <Step title="Find the widget to add">
+    Multi-instance widget types (such as Image Strip and Stash Search) show an **Add** button in the menu. Click it to create a new instance.
+  </Step>
+  <Step title="Position the widget">
+    Drag the widget to the position you want. The position is saved automatically.
+  </Step>
+  <Step title="Configure the widget">
+    Click the edit icon on the widget in the menu bar to open its settings. Assign hotkeys, add images, or configure search entries as needed.
+  </Step>
+</Steps>
+
+<Note>
+  Widget positions are stored in APT's configuration file (`apt-data/config.json`). If you want to reset a widget's position, you can delete its anchor entry from the config file while APT is closed.
+</Note>

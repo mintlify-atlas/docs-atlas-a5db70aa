@@ -1,0 +1,71 @@
+---
+title: "Frequently asked questions about Awakened PoE Trade"
+description: "Answers to common questions about APT settings, league selection, ban risk, language support, known limitations, and how to control auto-update behaviour."
+---
+
+Answers to the most commonly asked questions about Awakened PoE Trade. If your question is not here, check [Common issues](/troubleshooting/common-issues) or ask on Discord with a specific description of your problem.
+
+<AccordionGroup>
+  <Accordion title="Where do I change settings or switch leagues?">
+    Open Path of Exile first, then press the overlay key `Shift + Space`. Click the **cog icon** in the overlay that appears. All settings — including the active league — are in that panel.
+  </Accordion>
+
+  <Accordion title="Where do I find the APT logs?">
+    Open **Settings** (press `Shift + Space` in-game, then click the cog icon) and go to the **Debug** tab. The log output is displayed there.
+
+    The logs are the first place to look whenever APT behaves unexpectedly. Most problems produce a clear message that points to the cause.
+  </Accordion>
+
+  <Accordion title="Is APT approved by GGG? Can I get banned for using it?">
+    GGG does not formally approve any community-created tools. APT can be considered safe because it:
+
+    - Complies with the [Path of Exile Terms of Use](https://www.pathofexile.com/legal/terms-of-use-and-privacy-policy)
+    - Performs at most one server action per button press
+    - Does not inject code into or modify the game client's memory
+
+    If your account is banned and you believe APT is related, your first step should be to [contact GGG Support](https://www.pathofexile.com/support) directly.
+  </Accordion>
+
+  <Accordion title="How do I Ctrl+Scroll through stash tabs without zooming my character?">
+    Disable **Mousewheel Zoom** in PoE's settings. Go to **Options → UI** and uncheck the third checkbox from the bottom. You can still navigate stash tabs using keyboard keys after disabling this option.
+  </Accordion>
+
+  <Accordion title="What languages does APT support?">
+    APT's interface and item parser support **English**, **Russian**, **Traditional Chinese**, and **Korean**. Select your language in **Settings → General**.
+
+    There are no plans to add additional languages beyond these four. Russian is included because it is the developer's native language, it helps test cleaner code abstractions, and the Russian-speaking PoE community is one of the most active.
+
+    <Note>
+      Traditional Chinese users also see a **Realm** option — choose between GGG international servers (`pc-ggg`) or Garena (`pc-garena`). When set to `pc-ggg`, APT automatically uses `www.pathofexile.com` as the trade site.
+    </Note>
+  </Accordion>
+
+  <Accordion title="I downloaded a zip file but there is no .exe inside — what happened?">
+    You downloaded the **source code** archive instead of the release build. Go to the [installation page](/installation) and download the correct installer or executable from the Releases section.
+  </Accordion>
+
+  <Accordion title="I can't price check items in the Divination Card stash tab, Curio Display, or Kirac's maps — is this a bug?">
+    This is not a bug. Path of Exile does not copy anything to the clipboard when you press `Ctrl + C` in those specific locations. Because APT works entirely from the item text in the clipboard, it cannot price check items that the game refuses to copy.
+
+    For Divination Card stash tabs, third-party tools such as [poestack](https://poestack.com/) can price check your entire stash tab at once.
+  </Accordion>
+
+  <Accordion title="What does the orange or red circle next to a listing's time mean?">
+    The circle indicates the **player's online status**:
+
+    - **Orange** — the player is AFK
+    - **Red** — the player is offline
+
+    This helps you decide whether to send a trade whisper or wait.
+  </Accordion>
+
+  <Accordion title="What does the question mark next to an item's price mean?">
+    A question mark appears when the item has been priced using the **stash tab name** rather than being individually priced. This means the price shown is likely not a real, intentional asking price — the item was probably thrown into a dump tab with a bulk name price and may be priced far too high.
+
+    Treat question-marked prices with scepticism.
+  </Accordion>
+
+  <Accordion title="How do I disable automatic updates?">
+    Pass the `--no-updates` flag when launching APT from the command line. See the [command-line flags](/configuration/cmd-flags) page for the full list of available flags.
+  </Accordion>
+</AccordionGroup>

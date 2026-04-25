@@ -1,0 +1,79 @@
+---
+title: "Common issues and how to resolve them"
+description: "Step-by-step fixes for the most frequent Awakened PoE Trade problems, from display mode conflicts to app resets and third-party app interference."
+---
+
+Most problems with Awakened PoE Trade (APT) fall into a small set of known categories. Work through the steps below in order — each one eliminates a common cause before moving to the next.
+
+<Steps>
+  <Step title="Re-read the requirements">
+    APT requires the game to run in **Windowed Fullscreen** or **Windowed** mode. Running in true **Fullscreen** mode prevents APT from reading the clipboard.
+
+    <Warning>
+      Updating GeForce Experience can silently reset your game's video settings to an "optimized profile" and re-enable Fullscreen mode without telling you. Check your display mode after any GeForce Experience update.
+    </Warning>
+  </Step>
+
+  <Step title="Check the logs">
+    Open APT's overlay with `Shift + Space`, click the cog icon to open **Settings**, then go to the **Debug** tab. The log output almost always contains a clear message explaining what went wrong.
+  </Step>
+
+  <Step title="Update GPU drivers (Vulkan renderer only)">
+    If you are using the Vulkan renderer in Path of Exile and APT works correctly when you switch to DirectX 11 or DirectX 12, outdated Vulkan drivers are the cause. Update your GPU drivers from your manufacturer's site or via your graphics control panel.
+  </Step>
+
+  <Step title="Delete the APT data folder">
+    A corrupted configuration can cause APT to misbehave. Delete the folder at:
+
+    ```text
+    %appdata%\awakened-poe-trade
+    ```
+
+    <Note>
+      Before deleting, back up the `apt-data` subfolder inside that directory — it contains your saved settings and configuration.
+    </Note>
+  </Step>
+
+  <Step title="Close other background applications">
+    Close every application visible in your system tray and Task Manager that you do not strictly need. Then launch them back one at a time, testing APT after each one, to identify which program is conflicting.
+
+    Global keyboard shortcut handlers are the most common culprit. See [Nothing happens when I try to price check](/troubleshooting/nothing-happens) for a list of known conflicting programs.
+  </Step>
+
+  <Step title="Restart Awakened PoE Trade properly">
+    Use APT's quit option to fully exit the process before relaunching. If APT is already running and you launch a second instance, the second instance does nothing — the first instance remains active unchanged.
+  </Step>
+
+  <Step title="Ask on Discord (last resort)">
+    If none of the steps above resolve your issue, you can ask in the APT Discord server. Include a specific description of your problem and what you have already tried. Without that detail, you will be directed back to this page.
+  </Step>
+</Steps>
+
+## Known issues
+
+<CardGroup cols={2}>
+  <Card title="Nothing happens when price checking" icon="keyboard" href="/troubleshooting/nothing-happens">
+    The hotkey press produces no overlay. Usually caused by another app intercepting `Ctrl + Alt + C`.
+  </Card>
+  <Card title="No stats when price checking" icon="list-x" href="/troubleshooting/no-item-mods">
+    The price check overlay opens but shows no modifiers to select from.
+  </Card>
+  <Card title="Failed to load leagues" icon="cloud-off" href="https://github.com/SnosMe/awakened-poe-trade/issues">
+    Cloudflare bot protection blocks the league list request. Completing a CAPTCHA in the built-in browser is the temporary fix.
+  </Card>
+  <Card title="Sends a whisper during price check" icon="message-x" href="https://github.com/SnosMe/awakened-poe-trade/issues/178">
+    A key binding conflict causes an unintended whisper to be sent. Tracked in issue #178.
+  </Card>
+</CardGroup>
+
+## Platform-specific issues
+
+### Windows
+
+- **Nothing happens when pressing the price check hotkey** — see [Nothing happens when I try to price check](/troubleshooting/nothing-happens).
+- **Can't open settings via tray icon when the game is active** — tracked in [issue #265](https://github.com/SnosMe/awakened-poe-trade/issues/265).
+
+### Linux
+
+- **Tray icon is not shown** — tracked in [issue #106](https://github.com/SnosMe/awakened-poe-trade/issues/106).
+- **Screen is black** — tracked in [issue #185](https://github.com/SnosMe/awakened-poe-trade/issues/185).

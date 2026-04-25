@@ -1,0 +1,165 @@
+---
+title: "Building and Running Awakened PoE Trade Locally"
+description: "Set up a local development environment, run both required terminals, and build signed release packages for Windows, Linux, and macOS."
+---
+
+Awakened PoE Trade consists of two packages — `renderer/` and `main/` — that must run at the same time. Neither can operate without the other: the renderer connects to the WebSocket server that the main process starts, and the main process loads the renderer bundle to show the overlay. You will need two terminals open during development.
+
+<Warning>
+Always check `.github/workflows/main.yml` for the most up-to-date build commands. The instructions below reflect the workflow as of the latest commit, but CI is the authoritative source.
+</Warning>
+
+## Prerequisites
+
+<CardGroup cols={2}>
+  <Card title="Node.js" icon="node-js">
+    A recent LTS release of Node.js. The CI workflow uses `actions/setup-node` with no pinned version, so current LTS (20.x or later) is safe.
+  </Card>
+  <Card title="Yarn" icon="yarn">
+    Both `renderer/` and `main/` use Yarn for dependency management. Install it globally with `npm install -g yarn` if it is not already available.
+  </Card>
+  <Card title="Git" icon="code-branch">
+    Clone the repository before running any commands: `git clone https://github.com/SnosMe/awakened-poe-trade.git`
+  </Card>
+  <Card title="macOS code signing (packaging only)" icon="apple">
+    Producing a signed macOS package requires a valid Developer ID certificate installed in your Keychain. This is only needed for `yarn package`, not for development.
+  </Card>
+</CardGroup>
+
+## Development workflow
+
+Open two terminal windows in the repository root. Start the renderer first — it takes a moment for Vite to compile — then start the main process.
+
+<Steps>
+  <Step title="Install renderer dependencies and generate asset indexes">
+    The `make-index-files` script scans the `src/assets/` directory and writes index files that the renderer imports at runtime. This must run before `yarn dev`.
+
+    ```bash Terminal 1 — renderer
+    cd renderer
+    yarn install
+    yarn make-index-files
+    yarn dev
+    ```
+
+    Vite will print a local URL (e.g. `http://localhost:5173`) and begin watching for changes. Leave this terminal running.
+  </Step>
+  <Step title="Install main dependencies and start Electron">
+    ```bash Terminal 2 — main
+    cd main
+    yarn install
+    yarn dev
+    ```
+
+    The main process starts Electron, launches the built-in HTTP/WebSocket server on a dynamic port, and loads the renderer from the Vite dev server. The overlay window will appear once Path of Exile is running.
+  </Step>
+</Steps>
+
+<Note>
+Hot-module replacement works for the renderer: changes to `.vue` files and TypeScript source appear without restarting Electron. Changes to `main/src/` require restarting Terminal 2.
+</Note>
+
+<Tip>
+If the overlay window appears black on Linux, this is a known timing issue. The main process already applies a 1-second startup delay on Linux to work around it. If you still see a black window, try restarting the main process.
+</Tip>
+
+## Production build
+
+The production build is a two-phase process. The renderer must be compiled first because the main process packages the renderer's `dist/` output into the Electron bundle.
+
+<Steps>
+  <Step title="Build the renderer">
+    `vue-tsc` performs type checking; Vite then compiles and optimises the bundle into `renderer/dist/`.
+
+    ```bash
+    cd renderer
+    yarn install
+    yarn make-index-files
+    yarn build
+    ```
+  </Step>
+  <Step title="Build and package the main process">
+    `tsc` type-checks the main process source; `node build/script.mjs --prod` compiles it with esbuild; `electron-builder` packages everything into a distributable installer.
+
+    ```bash
+    cd ../main
+    yarn build
+    yarn package
+    ```
+
+    On macOS, pass your certificate name to sign the package so users can install without Gatekeeper warnings:
+
+    ```bash
+    CSC_NAME="Certificate name in Keychain" yarn package
+    ```
+  </Step>
+</Steps>
+
+## CI pipeline
+
+The GitHub Actions workflow in `.github/workflows/main.yml` builds and packages the app for Windows, Linux, and macOS on every push to `master`. Understanding the pipeline helps you reproduce failures locally.
+
+<Tabs>
+  <Tab title="Renderer job">
+    Runs on `ubuntu-latest`. Installs dependencies with `npm ci`, runs `make-index-files`, lints with ESLint, and builds with Vite. The resulting `renderer/dist/` is uploaded as a workflow artifact for the packaging jobs to download.
+
+    ```yaml
+    - run: npm ci
+      working-directory: ./renderer
+    - run: npm run make-index-files
+      working-directory: ./renderer
+    - run: npm run lint
+      working-directory: ./renderer
+    - run: npm run build
+      working-directory: ./renderer
+    ```
+  </Tab>
+  <Tab title="Package job">
+    Runs in a matrix across `windows-2022`, `ubuntu-22.04`, and `macos-14`. Downloads the renderer artifact, installs main dependencies, compiles the main process, and calls `electron-builder` with `-p onTagOrDraft` so packages are only published on a tag or draft release.
+
+    ```yaml
+    - run: npm ci
+      working-directory: ./main
+    - run: npm run build
+      working-directory: ./main
+    - run: npm run package "--" -p onTagOrDraft
+      working-directory: ./main
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    ```
+  </Tab>
+</Tabs>
+
+<Note>
+The CI workflow uses `npm ci` rather than `yarn install` for reproducibility. Both are equivalent for a local build; use whichever you prefer as long as you do not mix package managers within a single package directory.
+</Note>
+
+## Package scripts reference
+
+<CodeGroup>
+
+```json renderer/package.json scripts
+{
+  "dev": "vite",
+  "build": "vue-tsc --noEmit && vite build",
+  "lint": "eslint --ext .ts,.vue src",
+  "make-index-files": "node src/assets/make-index-files.mjs"
+}
+```
+
+```json main/package.json scripts
+{
+  "dev": "node build/script.mjs",
+  "build": "tsc --noEmit && node build/script.mjs --prod",
+  "package": "electron-builder build"
+}
+```
+
+</CodeGroup>
+
+## Output locations
+
+| Command | Output |
+|---|---|
+| `renderer yarn build` | `renderer/dist/` |
+| `main yarn build` | `main/dist/main.js` |
+| `main yarn package` | `main/dist/*.exe` / `*.AppImage` / `*.dmg` |

@@ -1,0 +1,165 @@
+---
+title: "Configuring Awakened PoE Trade settings and options"
+description: "Guide to every settings tab in Awakened PoE Trade: how to open settings, configure General options, Hotkeys, Chat commands, Maps, and Debug."
+---
+
+APT stores all its configuration in a single `config.json` file inside the `apt-data` folder. Most settings are edited through the in-app settings window, which you can open at any time while Path of Exile is running. Changes take effect after you click **Save**; closing the window with **Cancel** or the title-bar close button discards any edits you made during that session.
+
+## Opening settings
+
+<Steps>
+  <Step title="Launch the overlay">
+    While Path of Exile is in the foreground, press `Shift + Space`. The overlay widget menu appears in the center of your screen.
+  </Step>
+  <Step title="Click the cog icon">
+    Find the button with the cog icon in the widget menu and click it. The **Settings** window slides down from the top of the screen.
+  </Step>
+  <Step title="Select a tab">
+    Use the left-hand sidebar to navigate between **Hotkeys**, **Chat**, **General**, **Price Check**, **Maps**, **Item Check**, **Debug**, and **About**.
+  </Step>
+  <Step title="Save your changes">
+    Click **Save** at the bottom right when you are done. Click **Cancel** to discard all changes made in this session.
+  </Step>
+</Steps>
+
+<Tip>
+  Some widgets have their own settings panel. Click the gear or edit icon on the widget itself and APT will open Settings directly on that widget's tab.
+</Tip>
+
+## Settings tabs
+
+<CardGroup cols={2}>
+  <Card title="General" icon="sliders">
+    Interface language, display options, file paths, and overlay appearance.
+  </Card>
+  <Card title="Hotkeys" icon="keyboard">
+    Key bindings for price check, overlay toggle, delve grid, and stash scroll.
+  </Card>
+  <Card title="Chat" icon="comment">
+    Custom chat command bindings with optional auto-send.
+  </Card>
+  <Card title="Debug" icon="bug">
+    Live log viewer and hotkey logging toggle for troubleshooting.
+  </Card>
+</CardGroup>
+
+---
+
+## General tab
+
+The **General** tab controls global display and integration settings that apply to the whole application.
+
+### Language
+
+APT supports four interface languages. Selecting a language changes how item modifiers are parsed, which affects trade search accuracy.
+
+| Value | Language |
+|---|---|
+| `en` | English |
+| `ru` | Русский (Russian) |
+| `cmn-Hant` | 正體中文 (Traditional Chinese) |
+| `ko` | 한국어 (Korean) |
+
+<Note>
+  When **Traditional Chinese** is selected, an additional **Realm** option appears. Choose between the international GGG servers (`pc-ggg`) or Garena (`pc-garena`). For `pc-ggg` + Traditional Chinese, APT automatically enables `www.pathofexile.com` as the trade site.
+</Note>
+
+### Display options
+
+| Setting | Description |
+|---|---|
+| **Font size** | Base font size in pixels for the APT interface. |
+| **Restore clipboard** | After a price check, APT puts the original clipboard content back so you don't lose anything you had copied. |
+| **Overlay background** | Background color of the overlay window. Set to `rgba(255, 255, 255, 0)` for a fully transparent background. |
+| **Close overlay on game focus** | When a non-transparent overlay background is set, clicking back into PoE hides the overlay automatically. |
+| **Show attach notification** | Display a brief notification when APT successfully attaches to the Path of Exile window. |
+| **Window title** | Customize the APT window title. Requires an application restart to take effect. |
+
+### File paths
+
+APT needs to know where your Path of Exile client files are located to read the game log and configuration.
+
+| Field | Default location |
+|---|---|
+| **PoE log file** | `…/Grinding Gear Games/Path of Exile/logs/Client.txt` |
+| **PoE config file** | `…/My Games/Path of Exile/production_Config.ini` |
+
+<Note>
+  If APT cannot detect your log or config file automatically, paste the full path into the respective field. This is common when Path of Exile is installed in a non-default location or on a secondary drive.
+</Note>
+
+---
+
+## Hotkeys tab
+
+See the [Hotkeys](/configuration/hotkeys) page for a full description of every configurable key binding and instructions for changing them.
+
+The **Hotkeys** tab also contains the **Ctrl + MouseWheel stash scroll** toggle. Enable it to scroll through stash tabs by holding `Ctrl` and scrolling the mouse wheel. If you want to prevent the game's default mousewheel zoom on your character, disable **Mousewheel Zoom** in Path of Exile's own UI settings (Options → UI → third checkbox from the bottom).
+
+---
+
+## Chat tab
+
+The **Chat** tab lets you bind hotkeys to arbitrary chat commands. This is how the default `F5` (go to hideout) and `F9` (exit to character select) shortcuts work.
+
+Each entry has three parts:
+
+- **Command text** — the exact text that will be typed into chat (e.g. `/hideout`).
+- **Auto-send toggle** — when enabled, APT opens chat, types the command, and presses Enter automatically. When disabled, APT opens chat and types the command but leaves it for you to confirm.
+- **Hotkey** — the key combination that triggers this command.
+
+<Steps>
+  <Step title="Add a command">
+    Click the **+** button at the bottom of the list to add a new entry.
+  </Step>
+  <Step title="Enter the command text">
+    Type the chat command you want to run, for example `/dnd` to toggle Do Not Disturb mode.
+  </Step>
+  <Step title="Toggle auto-send">
+    Enable **Send** if you want APT to press Enter automatically after typing the command.
+  </Step>
+  <Step title="Assign a hotkey">
+    Click the hotkey field on the right and press the key combination you want to use.
+  </Step>
+  <Step title="Save">
+    Click **Save** at the bottom right of the settings window.
+  </Step>
+</Steps>
+
+<Warning>
+  Choose chat command hotkeys that don't conflict with Path of Exile's own key bindings or with APT's price-check and overlay hotkeys.
+</Warning>
+
+---
+
+## Debug tab
+
+The **Debug** tab displays a live, scrollable log of APT's internal events. Use it to diagnose issues such as items not being read correctly or hotkeys not firing.
+
+| Option | Description |
+|---|---|
+| **Log hotkeys** | When enabled, every hotkey press is written to the log, showing exactly what key combination APT detected. Useful for diagnosing hotkey conflicts. |
+| **Log viewer** | A scrollable pane showing all log output since APT started. |
+
+<Tip>
+  If you are reporting a bug, copy the relevant lines from the Debug log and include them in your issue report. The log shows timestamps, event names, and error messages that help identify the root cause quickly.
+</Tip>
+
+---
+
+## Per-widget settings
+
+Several widgets have additional settings pages that only appear when you open Settings from within that widget. These include:
+
+- **Price Check** — seller display, search stat range, stock filter, price prediction, built-in browser, and more.
+- **Map Check** / **Item Check** — mod warning rules and display options.
+- **Stash Search** — saved search configurations.
+- **Stopwatch** — toggle and reset hotkeys.
+
+To reach a widget's own settings, click its gear icon in the overlay menu or on the widget itself.
+
+---
+
+## Configuration file
+
+All settings are persisted to `apt-data/config.json` in APT's data directory. You can back up or transfer your configuration by copying this file to another machine. Do not edit the file while APT is running, as APT will overwrite changes on the next **Save**.

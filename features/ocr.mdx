@@ -1,0 +1,90 @@
+---
+title: "OCR item reading with Tesseract: setup and usage guide"
+description: "Install the optional Tesseract OCR engine so APT can read item text directly from the screen in UI contexts where clipboard copy is unavailable."
+---
+
+Awakened PoE Trade normally reads items by intercepting the clipboard — Path of Exile copies item text to the clipboard when you press `Ctrl + C`, and APT parses that text. In some UI contexts, clipboard copy is not available or does not capture the item under the cursor. OCR (optical character recognition) provides a fallback: APT takes a screenshot of the item tooltip region and uses the Tesseract engine to read the text directly from the image.
+
+OCR is an optional feature that requires a one-time download and manual file placement before you can use it.
+
+## Installation
+
+<Steps>
+  <Step title="Download the OCR archive">
+    Download the `cv-ocr.zip` archive (approximately 6 MB) from the APT releases page on GitHub:
+
+    ```
+    https://github.com/SnosMe/awakened-poe-trade/releases/download/v3.20.10007/cv-ocr.zip
+    ```
+
+    The archive contains the Tesseract WebAssembly binary (`tesseract-core-simd.wasm`) and the English trained data file (`eng.traineddata`).
+  </Step>
+  <Step title="Open the APT data folder">
+    In APT, open **Settings** and click **Open folder with configuration file**. This opens the `apt-data` directory in your file manager. The folder already contains `config.json`.
+  </Step>
+  <Step title="Extract the cv-ocr folder">
+    Open the `cv-ocr.zip` archive and extract the `cv-ocr` folder into `apt-data`. Do not extract the files directly into `apt-data` — the folder itself must be present as a subdirectory.
+
+    After extraction, your directory structure should look like this:
+
+    ```
+    apt-data/
+    ├── config.json
+    └── cv-ocr/
+        ├── eng.traineddata
+        ├── tesseract-core-simd.wasm
+        └── ... more files ...
+    ```
+  </Step>
+  <Step title="Restart APT">
+    Close Awakened PoE Trade completely and relaunch it. APT detects the `cv-ocr` folder on startup and enables the OCR widget.
+  </Step>
+</Steps>
+
+<Warning>
+  The `cv-ocr` folder must be placed directly inside `apt-data`, not in a nested subdirectory. If APT does not show the OCR widget after restarting, verify that `apt-data/cv-ocr/eng.traineddata` exists at that exact path.
+</Warning>
+
+## Widget configuration
+
+After installing the OCR files and restarting APT, configure the OCR widget so you can trigger it with a hotkey:
+
+<Steps>
+  <Step title="Open the OCR widget">
+    In the APT overlay (press `Shift + Space` to open it), click the area near the **Settings** button. The OCR widget appears — you can drag it to any position on screen. Many players place it at the bottom of the screen.
+  </Step>
+  <Step title="Edit the widget and assign a hotkey">
+    Click the edit icon on the OCR widget and set a hotkey. Choose a key combination that is not already used by APT or Path of Exile itself.
+  </Step>
+</Steps>
+
+## Using OCR
+
+Before pressing the OCR hotkey, make sure the item tooltip is fully visible and unobstructed:
+
+<CardGroup cols={2}>
+  <Card title="Both item icons must be fully visible" icon="image">
+    The OCR engine uses the item icons as anchor points to locate the tooltip boundary. If either icon is clipped by the screen edge or another UI element, recognition will fail or produce incorrect results.
+  </Card>
+  <Card title="Text must not be occluded" icon="eye-slash">
+    The item text must not be covered by your character's health bar, mana bar, flask panel, skill bar, or any other UI element. Scroll or reposition the item tooltip if needed before pressing the hotkey.
+  </Card>
+</CardGroup>
+
+Once both conditions are met, press your configured hotkey. APT captures the tooltip region, processes it with Tesseract, and passes the parsed text through the same item parser used for clipboard-based price checks.
+
+<Tip>
+  If OCR results are inconsistent, try increasing Path of Exile's UI scale slightly. Larger text produces better Tesseract recognition accuracy.
+</Tip>
+
+## How it compares to clipboard mode
+
+| | Clipboard mode | OCR mode |
+|---|---|---|
+| **Trigger** | `Ctrl + D` (reads clipboard on demand) | Configurable hotkey |
+| **Requires PoE to copy** | Yes — PoE must copy on `Ctrl+C` | No — reads from screen directly |
+| **Extra setup** | None | Download and extract `cv-ocr.zip` |
+| **Accuracy** | Exact — parses structured text | Depends on screen resolution and tooltip visibility |
+| **Speed** | Near-instant | Slightly slower (image processing) |
+
+Use clipboard mode for everyday price checking. Switch to OCR when you encounter UI states where clipboard copy does not capture the item correctly.

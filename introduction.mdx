@@ -1,0 +1,58 @@
+---
+title: "Awakened PoE Trade: free price-check overlay for PoE"
+description: "Learn what Awakened PoE Trade is, how it works as a clipboard-based overlay, and why it is safe to use under Path of Exile's Terms of Service."
+---
+
+Awakened PoE Trade (APT) is a free, open-source overlay application for Path of Exile. It runs alongside the game and gives you instant access to trade prices, map mod warnings, stash search, and other tools — without ever leaving the game window or alt-tabbing away.
+
+## How it works
+
+When you hover over an item in Path of Exile and press the price-check hotkey, APT sends the Advanced Descriptions key (`Ctrl + Alt + C`) to the game, which causes Path of Exile to write the item's full text — including all modifiers — to your clipboard. APT then reads that text, parses every modifier line into structured data, and queries the official Path of Exile Trade API to find matching listings. The entire flow completes in under a second.
+
+APT is built on [Electron](https://www.electronjs.org/) and attaches to the PoE window as a transparent overlay using `electron-overlay-window`. It does not inject code into the game process, modify game files, or intercept network traffic. It only reads clipboard data that Path of Exile itself writes.
+
+<Note>
+  Because APT only reads clipboard data and does not modify or inject into the game client, it complies with Path of Exile's Terms of Service.
+</Note>
+
+## Key features
+
+<CardGroup cols={2}>
+  <Card title="Instant price check" icon="tag" href="/features/price-check">
+    Press `Ctrl + D` over any item to open a price check window. Select the stats you care about and APT queries the trade site instantly.
+  </Card>
+  <Card title="Map mod checker" icon="map" href="/features/map-check">
+    Hover over a map and see all its modifiers highlighted by danger level before you commit to running it.
+  </Card>
+  <Card title="Overlay widgets" icon="window-restore" href="/features/overlay-widgets">
+    A persistent overlay layer with draggable widgets: stopwatch, image strip, stash search, and more, all accessible via `Shift + Space`.
+  </Card>
+  <Card title="Chat command hotkeys" icon="comments" href="/features/chat-commands">
+    Bind any in-game chat action to a hotkey. Built-in bindings for hideout (`F5`) and character selection (`F9`) are set by default.
+  </Card>
+  <Card title="Stash tab search" icon="magnifying-glass" href="/features/stash-search">
+    Type a search query in the stash search widget and APT highlights matching items directly in your open stash, across all tabs.
+  </Card>
+  <Card title="OCR item reading" icon="eye" href="/features/ocr">
+    Optical character recognition lets APT read items in UI contexts where Path of Exile does not write to the clipboard normally.
+  </Card>
+</CardGroup>
+
+## Pseudo-stat grouping and smart filters
+
+One of APT's most useful price-check behaviours is automatic pseudo-stat grouping. For example, if a wand has spell damage spread across three separate modifiers, APT combines them into a single pseudo total — matching how the trade site aggregates stats — so you can filter on the number that actually matters to your build.
+
+Filter min-max ranges are filled in automatically with a slight reduction from the item's actual roll, giving you a realistic search window. You can always tighten or widen these ranges manually.
+
+## Free and open source
+
+APT is released under the [MIT license](https://github.com/SnosMe/awakened-poe-trade/blob/master/LICENSE) and is developed by Alexander Drozdov. The source code is available on GitHub. There is no paid tier, no login required, and no telemetry beyond what the trade API itself receives.
+
+<CardGroup cols={2}>
+  <Card title="Installation" icon="download" href="/installation">
+    Download the Windows installer or Linux AppImage and get APT running in minutes.
+  </Card>
+  <Card title="Quick start" icon="bolt" href="/quick-start">
+    Learn the default hotkeys and understand the price check workflow in a few minutes.
+  </Card>
+</CardGroup>

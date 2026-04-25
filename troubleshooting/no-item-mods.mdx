@@ -1,0 +1,40 @@
+---
+title: "No stats available when price checking an item"
+description: "Explains why the price check overlay shows no modifiers to filter by, and how to make PoE copy item text with full modifier data to the clipboard."
+---
+
+When the price check overlay opens but shows no stats — or only shows basic item properties like armour and evasion values on weapons and armour — it means that APT received item text from the game without any modifier lines included. The item text was copied to the clipboard, but the mods were stripped out or never included.
+
+## Check the logs first
+
+Open **Settings** (`Shift + Space` → cog icon) and go to the **Debug** tab. The log output will often tell you exactly what happened. Look for any of these situations:
+
+<AccordionGroup>
+  <Accordion title="You have an unsupported key bound for Advanced Descriptions">
+    APT cannot press mouse buttons. If you have bound a mouse button as your Advanced Descriptions key in PoE's input settings, APT will send a key press that PoE doesn't recognize as the highlight modifier, and PoE will copy the item without mods.
+
+    Change the Advanced Descriptions key in **PoE Options → Input** to a keyboard key — `Alt` is the default and the most reliable choice.
+  </Accordion>
+  <Accordion title="You have a non-Alt key bound and PoE's config is in an unusual location">
+    APT reads your PoE configuration file to know which key is bound to Advanced Descriptions. If your PoE installation or configuration files are stored in a non-standard location, APT may fail to detect the correct key and fall back to a default that doesn't match your binding.
+
+    Check the log for any messages about failing to read the PoE config file. If present, verify the path APT is using points to your actual PoE installation.
+  </Accordion>
+  <Accordion title="No clues in the logs — likely a key conflict">
+    If the logs show nothing unusual, the problem is most likely a global keyboard shortcut from another application intercepting `Ctrl + Alt + C` before PoE processes it. PoE receives the key press but without the modifier, so it copies the item without mods.
+
+    Follow the steps on the [Nothing happens when I try to price check](/troubleshooting/nothing-happens) page to identify and disable the conflicting shortcut.
+  </Accordion>
+</AccordionGroup>
+
+## The core requirement
+
+Regardless of which log messages you see, the goal is the same: pressing `Ctrl + Highlight + C` — where Highlight is your configured Advanced Descriptions key — must cause PoE to copy the item's full text, including all modifier lines, to the clipboard.
+
+<Note>
+  For reference on what the item text with mods should look like in the clipboard, and what a successful price check flow looks like in the logs, see the [Nothing happens when I try to price check](/troubleshooting/nothing-happens) page.
+</Note>
+
+## Items that genuinely have no stats
+
+Some item types have no searchable modifiers by design. Currency items, gems, and certain unique items with fixed properties will show an empty stat list in the price check overlay because there is nothing to filter on. This is expected behaviour, not a bug.

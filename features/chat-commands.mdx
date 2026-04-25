@@ -1,0 +1,87 @@
+---
+title: "Chat commands: hotkey-bound messages and whisper shortcuts"
+description: "Bind any PoE chat command to a hotkey in APT. Use the @last substitution to automatically address the most recent whisper sender."
+---
+
+Chat commands let you send any text to Path of Exile's chat with a single key press. APT injects the text directly into the game, so you never have to click into the chat box, type, and press Enter manually. The feature ships with two default commands and supports full customisation for any sequence of chat text you use regularly.
+
+## Default hotkeys
+
+| Hotkey | Command sent | Effect |
+|---|---|---|
+| `F5` | `/hideout` | Teleport to your hideout |
+| `F9` | `/exit` | Exit to the character selection screen |
+
+You can change these hotkeys or add new commands in **Settings → Chat commands**.
+
+## Adding and editing commands
+
+Each command entry consists of:
+
+- **Text** — the exact string sent to the game chat. This can be any valid PoE chat command or a plain message.
+- **Hotkey** — the key combination that triggers the command.
+
+For a full list of available chat commands and slash commands, see the [Path of Exile Chat console wiki page](https://www.poewiki.net/wiki/Chat_console).
+
+## @last substitution
+
+APT tracks the most recent whisper you have sent or received. The `@last` token in a command is replaced with the relevant character name at the time the hotkey is pressed:
+
+<Tabs>
+  <Tab title="@last at the start">
+    When the command **starts with** `@last`, APT replaces `@last` with the full whisper target — including the `@` prefix — so the message is sent as a whisper to that character.
+
+    ```
+    Last whisper received: @From UltraSkillPlayer: Thank you.
+    Command: @last Good luck!
+    Sent to game: @UltraSkillPlayer Good luck!
+    ```
+  </Tab>
+  <Tab title="@last at the end">
+    When the command **ends with** `@last`, APT replaces `@last` with just the character name, without the `@` prefix. Use this for slash commands that take a character name as an argument.
+
+    ```
+    Last whisper received: @From UltraSkillPlayer: Can I visit your Toucan hideout?
+    Command: /invite @last
+    Sent to game: /invite UltraSkillPlayer
+    ```
+  </Tab>
+</Tabs>
+
+<Note>
+  `@last` is updated by both sent and received whispers. If you send a whisper to someone and then receive a whisper from a different player, `@last` will point to the player who whispered you most recently.
+</Note>
+
+## Frequently asked questions
+
+<AccordionGroup>
+  <Accordion title="Something didn't send correctly — how do I see what was sent?">
+    Open the in-game chat by pressing `Enter`, then press the `ArrowUp` key twice. Path of Exile's chat history stores the last command APT sent, so you can verify the exact text that was submitted.
+  </Accordion>
+  <Accordion title="How do I leave my party quickly?">
+    Add a command with the text `/kick MyCharacterName`, replacing `MyCharacterName` with your current character's name. Remember to update this command each time you create or change characters, because the kick command requires the exact character name — not your account name.
+  </Accordion>
+  <Accordion title="Can I chain multiple commands with one hotkey?">
+    No. Chaining multiple commands and sending them sequentially from a single hotkey is explicitly not allowed under the Path of Exile Terms of Service. APT intentionally does not support this to keep the tool within PoE's rules.
+  </Accordion>
+  <Accordion title="Can I use @last to auto-reply to trade whispers?">
+    Yes. Set up a command like `@last 1 divine, thanks! b/o is filled` and bind it to a hotkey. When a buyer whispers you, press the hotkey to send the reply without typing. Make sure `@last` appears at the very start of the command text.
+  </Accordion>
+</AccordionGroup>
+
+## Tips for common workflows
+
+<CardGroup cols={2}>
+  <Card title="Trade replies" icon="comment-dots">
+    Bind `@last thank you, sold!` or `@last still available, one moment` to a function key for instant trade chat responses.
+  </Card>
+  <Card title="Party management" icon="users">
+    Use `/invite @last` to invite the last person who whispered you to your party with a single keypress — useful when buyers whisper for a trade.
+  </Card>
+  <Card title="Hideout and logout" icon="house">
+    The built-in `F5` hideout and `F9` exit commands are ready to use immediately. Reassign them if they conflict with your other bindings.
+  </Card>
+  <Card title="Custom slash commands" icon="terminal">
+    Any PoE slash command works — `/dnd`, `/whois`, `/trade`, or global chat messages. See the [PoE wiki](https://www.poewiki.net/wiki/Chat_console) for the complete list.
+  </Card>
+</CardGroup>

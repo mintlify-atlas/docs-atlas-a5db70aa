@@ -1,0 +1,113 @@
+---
+title: "Price Check: item valuation with PoE Trade API"
+description: "How APT reads items from the clipboard, parses every modifier, builds a trade query, and displays live listings from the Path of Exile trade site."
+---
+
+Price checking in Awakened PoE Trade starts the moment you press `Ctrl + D` while hovering over an item. APT intercepts the hotkey and sends the Advanced Descriptions key combination (`Ctrl + Alt + C`) to Path of Exile, which causes the game to copy the item's full text to the clipboard. APT reads that text, parses every line into structured data, and submits a query to the official Path of Exile Trade API — all without leaving the game.
+
+## Triggering a price check
+
+APT offers two modes for opening the price check window:
+
+<CardGroup cols={2}>
+  <Card title="Normal mode" icon="arrow-pointer">
+    Press `Ctrl + D` to open the price check window. The window closes automatically when your cursor leaves it. Hold `Ctrl` while the window is open to keep it from closing — once your cursor is inside, you can release `Ctrl`.
+  </Card>
+  <Card title="Locked mode" icon="lock">
+    Press `Ctrl + Alt + D` to open the price check window and pin it open. The window does not hide when you move your mouse away, letting you refer to it freely while you navigate your stash or chat.
+  </Card>
+</CardGroup>
+
+<Tip>
+  Use locked mode (`Ctrl + Alt + D`) when you want to compare multiple items or need to read the listing details closely without the window disappearing.
+</Tip>
+
+## The price check window
+
+When the window opens, APT displays:
+
+- **Item information** — name, base type, item level, category, and any special properties such as corruption, fractured mods, or influence.
+- **Stat filters** — a list of checkboxes for the item's modifiers. Tick the ones relevant to the build archetype you are pricing for.
+- **Min/max ranges** — each active filter shows a numeric range. APT auto-fills these with a slight decrease from the actual roll so that comparable items appear in results. You can adjust the values manually at any time.
+- **Live listings** — results sorted by price ascending, fetched directly from the official trade API.
+
+## Filter system
+
+APT parses every modifier on an item and maps it to trade API filter IDs. Several features make the filter list more useful than a raw dump of mods:
+
+### Pseudo-stats grouping
+
+Multiple individual mods that contribute to the same total are merged into a single pseudo-stat filter. For example, spell damage bonuses from three different prefixes on a wand are combined into one pseudo spell damage entry showing the aggregate value. This matches how experienced traders actually search.
+
+### Stat tags
+
+Each filter is tagged with its modifier source, which determines how it is handled in trade queries:
+
+| Tag | Meaning |
+|---|---|
+| `pseudo` | Aggregated from multiple mods |
+| `explicit` | Standard explicit modifier |
+| `implicit` | Implicit modifier |
+| `crafted` | Bench-crafted modifier |
+| `enchant` | Labyrinth enchantment |
+| `scourge` | Scourge modifier |
+| `fractured` | Fractured modifier |
+| `corrupted` | Corruption-added modifier |
+| `synthesised` | Synthesised implicit |
+| `foulborn` | Foulborn modifier |
+| `eldritch` | Eldritch implicit |
+| `variant` | Variant property |
+| `property` | Item property (e.g. quality, gem level) |
+| `explicit-shaper` | Shaper-influenced explicit |
+| `explicit-elder` | Elder-influenced explicit |
+| `explicit-crusader` | Crusader-influenced explicit |
+| `explicit-hunter` | Hunter-influenced explicit |
+| `explicit-redeemer` | Redeemer-influenced explicit |
+| `explicit-warlord` | Warlord-influenced explicit |
+| `explicit-delve` | Delve modifier |
+| `explicit-veiled` | Unveiled (veiled) modifier |
+| `explicit-incursion` | Incursion room modifier |
+
+### Item-level properties as filters
+
+For weapons and armour, APT exposes computed properties directly as trade filters: total DPS, physical DPS, elemental DPS, armour, evasion rating, energy shield, ward, block, and base defence percentile. These map to the corresponding weapon and armour filter groups on the trade site.
+
+## Configuration options
+
+The price check widget (`PriceCheckWidget`) exposes these settings:
+
+<AccordionGroup>
+  <Accordion title="Search behavior">
+    - **Smart initial search** (`smartInitialSearch`) — APT automatically selects sensible default filters when the window opens, based on the item type.
+    - **Locked initial search** (`lockedInitialSearch`) — the initial search runs immediately on open without waiting for you to tick filters.
+    - **Search stat range** (`searchStatRange`) — controls how much the auto-filled min value is decreased from the actual roll. A smaller value finds fewer but closer matches.
+    - **Activate stock filter** (`activateStockFilter`) — enables a minimum stock quantity filter, useful when checking bulk currency or fragment prices.
+  </Accordion>
+  <Accordion title="Listing display">
+    - **Show seller** (`showSeller`) — choose whether to display the seller's account name, their in-game name (IGN), or hide seller info entirely. Options: `false`, `'account'`, `'ign'`.
+    - **Collapse listings** (`collapseListings`) — deduplicate listings from the same seller. Can be handled by the trade API (`'api'`) or by the app after fetching results (`'app'`).
+    - **Remember currency** (`rememberCurrency`) — retains your last-used currency filter between price checks.
+    - **Show rate limit state** (`showRateLimitState`) — displays the current trade API rate limit status so you know when queries are being held back.
+  </Accordion>
+  <Accordion title="Advanced">
+    - **Price prediction** (`requestPricePrediction`) — when enabled, APT queries poeprices.info for a machine-learning price estimate and shows it alongside trade results.
+    - **Built-in browser** (`builtinBrowser`) — opens the trade site inside APT's overlay browser instead of your system browser.
+    - **API latency** (`apiLatencySeconds`) — sets an artificial delay before sending trade requests, helping to avoid rate limit collisions when checking prices quickly.
+  </Accordion>
+</AccordionGroup>
+
+## Bulk trade for currency and fragments
+
+For currency items and fragments, APT switches to a bulk trade query (`TradeBulk`) rather than the item search endpoint. This queries the exchange market, which is the appropriate venue for trading stackable items. The stock filter option (`activateStockFilter`) is most useful in this mode.
+
+## Price trend and poe.ninja integration
+
+APT pulls price data from poe.ninja and shows a quick price estimate alongside the trade listing count. For items with enough history, a 7-day sparkline graph appears with a directional forecast (`up`, `down`, or `±`) and a percentage change figure. Clicking the trend area opens the item's poe.ninja page.
+
+<Note>
+  The price trend is a passive indicator pulled from poe.ninja's bulk data. It does not replace checking live trade listings — use the trend as a rough starting point and verify with actual search results.
+</Note>
+
+## Rate limiting
+
+The Path of Exile Trade API enforces rate limits on both the search and fetch endpoints. APT tracks these limits using the `X-Rate-Limit-*` response headers and queues requests automatically so that searches do not fail. When `showRateLimitState` is enabled, the current limit state is visible in the price check window.

@@ -1,0 +1,108 @@
+---
+title: "Quick start guide: hotkeys and price checking in APT"
+description: "Learn how APT reads items via the clipboard, master the default hotkeys, and understand how to use the price check window to evaluate items."
+---
+
+Awakened PoE Trade is built around a simple mechanism: when you press `Ctrl + D`, APT sends the Advanced Descriptions key combination (`Ctrl + Alt + C` by default) to Path of Exile, which causes the game to write the full item text — including all modifiers — to your clipboard. APT then reads that text, parses it, and presents the results in an overlay window, all without alt-tabbing.
+
+## Default hotkeys
+
+APT ships with sensible default bindings. You can change any of them in **Settings**, accessible by pressing `Shift + Space` and clicking the cog icon.
+
+### Price check
+
+| Hotkey | Action |
+|--------|--------|
+| `Ctrl + D` | Open price check window. The window closes automatically when you move the cursor away — hold `Ctrl` to keep it open while moving your cursor into the window. |
+| `Ctrl + Alt + D` | Open price check window in locked mode. The window stays open until you close it manually. |
+| `Alt + W` | Open the hovered item's page on the Path of Exile Wiki. |
+
+### Overlay and widgets
+
+| Hotkey | Action |
+|--------|--------|
+| `Shift + Space` | Open the overlay widget menu. Use this to access widgets, open settings, and manage the overlay. |
+
+### Chat commands
+
+| Hotkey | Action |
+|--------|--------|
+| `F5` | Send `/hideout` — teleport to your hideout. |
+| `F9` | Send `/exit` — return to the character selection screen. |
+
+### Stash navigation
+
+| Shortcut | Action |
+|----------|--------|
+| `Ctrl + MouseWheel` | Scroll through stash tabs without clicking the arrows. |
+
+<Note>
+  Some functions do not have hotkeys assigned by default to avoid conflicts with your system or other tools. You can assign and reassign all hotkeys in the **Settings** panel.
+</Note>
+
+## Doing your first price check
+
+<Steps>
+  <Step title="Launch both applications">
+    Start Path of Exile first, then launch Awakened PoE Trade. APT will attach to the PoE window automatically. You'll see the APT icon in the system tray when it's running.
+  </Step>
+  <Step title="Configure your league">
+    Press `Shift + Space` to open the overlay menu, then click the cog icon to open **Settings**. Select your current league so APT queries the correct trade ladder.
+  </Step>
+  <Step title="Hover over an item and press Ctrl + D">
+    In-game, hover your cursor over any item — in your inventory, stash, or on the ground — and press `Ctrl + D`. APT intercepts the hotkey, triggers Path of Exile to copy the item text to your clipboard, reads it, and opens the price check window.
+  </Step>
+  <Step title="Select filters and search">
+    The price check window shows the item's modifiers as individual filters with checkboxes. Tick the modifiers that matter for your evaluation and click **Search** to query the trade site.
+  </Step>
+</Steps>
+
+## Understanding the price check window
+
+The price check window does not automatically determine what your item is worth. You choose which modifiers to include in the search — this knowledge comes from understanding which stats are valuable for different build archetypes.
+
+<CardGroup cols={2}>
+  <Card title="Pseudo-stat grouping" icon="layer-group">
+    Modifiers that the trade site treats as a single pseudo-stat are automatically combined. For example, spell damage spread across three separate affixes on a wand is merged into one pseudo total. You'll see the combined value, not three separate lines.
+  </Card>
+  <Card title="Auto-filled min-max ranges" icon="sliders">
+    Each filter shows a min and max value drawn from the item's actual roll, reduced slightly so that similar items appear in results. You can adjust these manually — for example, if you have a perfectly rolled T1 mod and want to search for the exact tier.
+  </Card>
+</CardGroup>
+
+<Tip>
+  If you want the price check window to stay open while you read results, use `Ctrl + Alt + D` instead of `Ctrl + D`. The locked window does not close when you move your mouse away.
+</Tip>
+
+## Overlay widgets
+
+Pressing `Shift + Space` opens the overlay widget menu, which gives you access to additional tools beyond price checking:
+
+<AccordionGroup>
+  <Accordion title="Stash search">
+    Search across your stash tabs by item name or modifier. APT highlights matching items directly in the stash UI.
+  </Accordion>
+  <Accordion title="Stopwatch">
+    A draggable timer widget you can use to track map or boss clear times.
+  </Accordion>
+  <Accordion title="Image strip">
+    A configurable image widget for displaying reference images — useful for build guides or crafting recipes.
+  </Accordion>
+</AccordionGroup>
+
+## What to do next
+
+<CardGroup cols={2}>
+  <Card title="Price check deep-dive" icon="tag" href="/features/price-check">
+    Learn about bulk currency pricing, the price prediction integration, and advanced filter usage.
+  </Card>
+  <Card title="Hotkey configuration" icon="keyboard" href="/configuration/hotkeys">
+    Change any default hotkey or assign bindings to features that ship without one.
+  </Card>
+  <Card title="Map checker" icon="map" href="/features/map-check">
+    Understand how to configure map mod warnings to flag dangerous map affixes before you enter.
+  </Card>
+  <Card title="Chat commands" icon="comments" href="/features/chat-commands">
+    Set up custom chat hotkeys beyond the built-in hideout and exit bindings.
+  </Card>
+</CardGroup>

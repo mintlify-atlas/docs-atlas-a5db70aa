@@ -1,0 +1,71 @@
+---
+title: "Nothing happens when pressing the price check hotkey"
+description: "Diagnose why APT's price check overlay doesn't appear, starting from log messages and tracing the issue to global shortcut conflicts with other apps."
+---
+
+When you press the price check hotkey and nothing appears, the problem is almost always that another application is intercepting the `Ctrl + Alt + C` key combination before Path of Exile can act on it. This page walks you through diagnosing and fixing that conflict.
+
+## How APT triggers a price check
+
+Understanding the flow makes it much easier to see where things go wrong. When you press the price check hotkey, APT takes these steps:
+
+1. APT sends the **Advanced Descriptions** key (`Ctrl + Alt + C` by default) to Path of Exile.
+2. PoE copies the hovered item's full text — including all modifiers — to the clipboard.
+3. APT reads the clipboard and displays the price check overlay.
+
+Unlike many other third-party PoE tools, APT intentionally uses the Advanced Descriptions key rather than a plain `Ctrl + C` so that it receives item text with all mods included. The downside is that `Ctrl + Alt + C` is a common target for global shortcut handlers registered by other software.
+
+## Check the logs first
+
+Open APT settings (`Shift + Space` → cog icon → **Debug** tab) and look at the log output after pressing the hotkey.
+
+The most important log line to look for is:
+
+```text
+warn [ClipboardPoller] No item text found.
+```
+
+If you see this message, PoE never copied the item to the clipboard — which means `Ctrl + Alt + C` was intercepted before it reached the game.
+
+<Note>
+  If you see a different error in the logs, that log message is the right starting point for your specific problem. The conflict described on this page only applies when you see `No item text found`.
+</Note>
+
+## Fix the conflict
+
+Your goal is to ensure that pressing `Ctrl + Highlight + C` (where Highlight is your configured Advanced Descriptions modifier key) causes PoE to copy the full item text to the clipboard.
+
+<Steps>
+  <Step title="Identify conflicting applications">
+    Close all applications running in your system tray and Task Manager. Test the price check hotkey — if it works, a background app was responsible.
+
+    Common programs reported by players to intercept `Ctrl + Alt + C`:
+
+    - **ASUS GPU Tweak II**
+    - **Radeon Software** (AMD graphics control panel)
+    - **Display Pilot** (BenQ monitor software)
+    - **AutoHotkey (AHK) scripts**
+
+    <Tip>
+      After closing everything, re-open apps one at a time and test after each. This isolates exactly which program is at fault.
+    </Tip>
+  </Step>
+
+  <Step title="Disable the conflicting global shortcut">
+    Once you identify the conflicting application, find its global keyboard shortcut settings and disable or remap the shortcut that uses `Ctrl + Alt + C`. Consult that application's documentation for where to change this setting.
+  </Step>
+
+  <Step title="Verify by checking the logs again">
+    After disabling the conflicting shortcut, trigger a price check and check the logs. A successful flow will show APT receiving the item text with all mods present — no `No item text found` warning.
+
+    The log output should show the item text being read from the clipboard, including modifier lines. If mods are present in the clipboard text, APT is working correctly.
+  </Step>
+</Steps>
+
+<Warning>
+  If you have changed the Advanced Descriptions key in PoE's settings to something other than `Alt`, APT may not be able to send that key. APT supports `Alt`-based key combinations. Mouse buttons are not supported as the highlight modifier.
+</Warning>
+
+## Item mods are missing from the clipboard
+
+If the overlay appears but shows no modifiers, that is a separate issue. See [There are no stats to select from when price checking](/troubleshooting/no-item-mods) for that case.

@@ -1,0 +1,147 @@
+---
+title: "Hotkeys reference for Awakened PoE Trade bindings"
+description: "All default hotkeys in Awakened PoE Trade, what each does, and step-by-step instructions for reassigning or clearing any key binding."
+---
+
+APT is driven almost entirely by keyboard shortcuts. Every interaction — from triggering a price check to toggling the overlay — is controlled by a hotkey you can inspect and reassign at any time. All bindings are stored in `apt-data/config.json` and edited through the **Hotkeys** tab in the settings window.
+
+## Default hotkeys
+
+The table below lists all hotkeys that have a default binding out of the box.
+
+| Action | Default binding | Notes |
+|---|---|---|
+| **Price check (normal)** | `Ctrl + D` | Opens the price-check window. Hold the modifier, press D while hovering an item. |
+| **Price check (locked)** | `Ctrl + Alt + D` | Opens price check in locked mode — the window stays open until you close it manually. |
+| **Open / close overlay** | `Shift + Space` | Toggles the overlay widget menu. This binding is required and cannot be cleared. |
+| **Stash tab scroll** | `Ctrl + MouseWheel` | Scrolls through stash tabs. Can be switched to **Disabled** in the Hotkeys tab. |
+
+<Note>
+  The **item check** (which covers both map modifier review and item info), **delve grid**, and **wiki/poedb open** functions do not have a default hotkey assigned. This is intentional — APT avoids claiming key combinations that might conflict with your existing PoE or system bindings. Assign them if you want them.
+</Note>
+
+---
+
+## How hotkeys work
+
+APT intercepts keystrokes at the system level while Path of Exile is in the foreground. The **price check** binding is split into two parts:
+
+- **`hotkeyHold`** — the modifier key you hold (e.g. `Ctrl`).
+- **`hotkey`** — the non-modifier key you press while holding the modifier (e.g. `D`).
+
+The **locked** price check uses a single combined binding stored in `hotkeyLocked`. In locked mode, the price-check window remains visible after you release the keys so you can interact with it freely.
+
+<Tip>
+  Use normal mode (`Ctrl + D`) for quick lookups while trading. Use locked mode (`Ctrl + Alt + D`) when you need to copy a trade link or spend more time reading the listing details.
+</Tip>
+
+---
+
+## Changing a hotkey
+
+<Steps>
+  <Step title="Open settings">
+    Press `Shift + Space` to open the overlay menu, then click the cog icon to open **Settings**.
+  </Step>
+  <Step title="Go to the Hotkeys tab">
+    Click **Hotkeys** in the left-hand sidebar.
+  </Step>
+  <Step title="Click the hotkey field">
+    Click the input field next to the action you want to rebind. The field will enter capture mode, shown by a highlighted border.
+  </Step>
+  <Step title="Press your new key combination">
+    Press the key or key combination you want to assign. APT records it immediately.
+  </Step>
+  <Step title="Clear a hotkey (optional)">
+    To remove a binding entirely, click the hotkey field and then use the clear action displayed in the info banner at the top of the Hotkeys tab. The overlay hotkey (`Shift + Space`) is marked **required** and cannot be cleared.
+  </Step>
+  <Step title="Save">
+    Click **Save** at the bottom right. Changes take effect immediately after saving.
+  </Step>
+</Steps>
+
+<Warning>
+  If you assign a hotkey that conflicts with a Path of Exile key binding, both actions will fire simultaneously. Check your PoE key bindings (Options → Controls) before assigning new shortcuts.
+</Warning>
+
+---
+
+## Hotkey reference by widget
+
+### Price Check widget
+
+The price-check widget exposes three hotkey fields.
+
+<AccordionGroup>
+  <Accordion title="hotkey — normal price check">
+    The non-modifier key for a normal price check. Paired with `hotkeyHold`. Default: `D`.
+
+    In normal mode the price-check window opens and closes automatically when you release the modifier key, unless you interact with the window before releasing.
+  </Accordion>
+  <Accordion title="hotkeyHold — modifier key">
+    The modifier key held during a normal price check. Default: `Ctrl`.
+
+    APT watches for this modifier to be held before registering the `hotkey` press. Changing this field lets you use `Alt + D` or any other modifier combination.
+  </Accordion>
+  <Accordion title="hotkeyLocked — locked price check">
+    A single combined binding (e.g. `Ctrl + Alt + D`) that opens the price-check window in locked mode.
+
+    In locked mode the window stays open after you release all keys. Click the window's close button or press `Escape` to dismiss it.
+  </Accordion>
+</AccordionGroup>
+
+### Overlay / global
+
+| Field | Default | Description |
+|---|---|---|
+| `overlayKey` | `Shift + Space` | Opens and closes the overlay widget menu. **Required** — cannot be cleared. |
+
+### Item Check widget
+
+The Item Check widget handles map modifier review, item info display, and several auxiliary key bindings.
+
+| Field | Default | Description |
+|---|---|---|
+| `hotkey` | *(none)* | Triggers item/map check on the hovered item. Covers both **Map Check** and **Item Info** labels in the Hotkeys tab — they share this single field. |
+| `wikiKey` | *(none)* | Opens the hovered item on the Path of Exile Wiki. |
+| `poedbKey` | *(none)* | Opens the hovered item on poedb.com. |
+| `craftOfExileKey` | *(none)* | Opens the hovered item on craftofexile.com. |
+| `stashSearchKey` | *(none)* | Sends the hovered item name to the stash search widget. |
+
+### Delve Grid widget
+
+| Field | Default | Description |
+|---|---|---|
+| `toggleKey` | *(none)* | Shows or hides the delve grid overlay. Assign a hotkey in **Settings → Hotkeys**. |
+
+### Stopwatch widget
+
+| Field | Default | Description |
+|---|---|---|
+| `toggleKey` | *(none)* | Starts or pauses the stopwatch. |
+| `resetKey` | *(none)* | Resets the stopwatch to zero. |
+
+---
+
+## Stash tab scroll
+
+The stash scroll option is separate from the hotkey list. It enables `Ctrl + MouseWheel` to switch between stash tabs without moving your cursor to the tab bar.
+
+<Tabs>
+  <Tab title="Enabled">
+    Set **Stash scroll** to `Ctrl + MouseWheel` in the Hotkeys tab. Scroll up to move right through tabs, scroll down to move left.
+
+    <Note>
+      Path of Exile's built-in mousewheel zoom will also trigger unless you disable it. Go to **Options → UI** in-game and uncheck the third checkbox from the bottom (**Mousewheel Zoom**). You can still zoom using keyboard shortcuts after disabling it.
+    </Note>
+  </Tab>
+  <Tab title="Disabled">
+    Set **Stash scroll** to **Disabled** in the Hotkeys tab. The mousewheel behaves as normal in-game and APT will not intercept scroll events over the stash.
+  </Tab>
+</Tabs>
+
+---
+
+## Chat command hotkeys
+
+Hotkeys for chat commands (hideout, exit to character select, and any custom commands you create) are configured separately in the **Chat** tab, not the Hotkeys tab. Each chat command entry has its own hotkey field. See [Settings → Chat tab](/configuration/settings#chat-tab) for details.

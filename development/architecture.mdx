@@ -1,0 +1,183 @@
+---
+title: "Awakened PoE Trade: Two-Process Architecture"
+description: "A detailed look at how the Electron main process, Vue 3 renderer, and shared IPC types work together to power the overlay and price-check features."
+---
+
+Awakened PoE Trade follows the standard Electron model: a privileged **main process** that owns OS integration, and a sandboxed **renderer process** that owns all UI. What makes this app unusual is that the renderer is served over a local HTTP server rather than loaded from disk — this allows the overlay window and any external browser-based clients to share the same front-end bundle. The two processes communicate exclusively through a WebSocket-based event pipe, with all event shapes defined in the shared `ipc/` package.
+
+## Process overview
+
+```
+┌─────────────────────────────────────────────────┐
+│  Electron Main Process  (main/)                 │
+│                                                 │
+│  AppTray  ──►  system tray icon & menu          │
+│  GameWindow ──► detects PoE window position     │
+│  OverlayWindow ──► transparent overlay          │
+│  Shortcuts ──► global hotkeys (uiohook-napi)    │
+│  server.ts ──► HTTP + WebSocket on localhost    │
+│  HttpProxy ──► forwards trade API requests      │
+│  AppUpdater ──► electron-updater / GH Releases  │
+│  vision/ ──► WebAssembly Tesseract OCR          │
+└───────────────────────┬─────────────────────────┘
+                        │  WebSocket (eventPipe)
+                        │  localhost:<dynamic port>
+┌───────────────────────▼─────────────────────────┐
+│  Renderer Process  (renderer/)                  │
+│                                                 │
+│  price-check/ ──► trade API UI & logic          │
+│  map-check/ ──► map modifier analysis           │
+│  overlay/ ──► widget system, layout             │
+│  settings/ ──► user configuration UI           │
+│  stash-search/ ──► stash highlight widget       │
+│  client-log/ ──► game log display               │
+│  parser/ ──► item clipboard text parser         │
+└─────────────────────────────────────────────────┘
+```
+
+## Main process (`main/src/`)
+
+The entry point is `main/src/main.ts`. It enforces a single-instance lock, enables the sandbox, and on the `ready` event wires all subsystems together.
+
+<Tabs>
+  <Tab title="Entry point">
+    **`main.ts`** — Bootstraps the app. Creates one instance of every subsystem, starts `uIOhook` for global input capture, calls `startServer()` to obtain a dynamic port, then passes that port to `OverlayWindow.loadAppPage()` so the renderer knows where to connect.
+
+    ```typescript
+    app.on('ready', async () => {
+      tray = new AppTray(eventPipe)
+      const logger = new Logger(eventPipe)
+      const poeWindow = new GameWindow()
+      const appUpdater = new AppUpdater(eventPipe)
+      // ...
+      uIOhook.start()
+      const port = await startServer(appUpdater, logger)
+      overlay.loadAppPage(port)
+    })
+    ```
+  </Tab>
+  <Tab title="Windowing">
+    **`windowing/GameWindow.ts`** — Polls for a running Path of Exile process and tracks its window bounds so the overlay can be positioned correctly.
+
+    **`windowing/OverlayWindow.ts`** — Creates the transparent, click-through Electron `BrowserWindow` that sits on top of the game. Uses `electron-overlay-window` to anchor itself to the game window.
+
+    **`windowing/OverlayVisibility.ts`** — Listens to focus-change IPC events and decides when the overlay should be shown or hidden.
+
+    **`windowing/WidgetAreaTracker.ts`** — Tracks rectangular screen regions reported by the renderer so the overlay can selectively pass mouse events through.
+  </Tab>
+  <Tab title="Shortcuts">
+    **`shortcuts/Shortcuts.ts`** — Registers global keyboard shortcuts using `uiohook-napi` (libuiohook). Shortcuts are configured at runtime from the renderer via the `CLIENT->MAIN::update-host-config` IPC event.
+
+    **`shortcuts/HostClipboard.ts`** — Reads the system clipboard after a hotkey triggers a `copy-item` action, then forwards the item text to the renderer.
+
+    **`shortcuts/text-box.ts`** — Handles `paste-in-chat` actions by injecting text into the game's chat input.
+  </Tab>
+  <Tab title="Server & proxy">
+    **`server.ts`** — Starts an HTTP server on a random available port. Serves the renderer bundle and handles WebSocket upgrade requests. All IPC flows through this WebSocket as named events (`eventPipe`).
+
+    **`proxy.ts`** — The `HttpProxy` class forwards Path of Exile trade API requests from the renderer through the main process to avoid CORS issues. The game client's session cookie is also injected here.
+  </Tab>
+  <Tab title="Other subsystems">
+    **`AppTray.ts`** — Creates the system tray icon with a right-click menu. Exposes the server port and overlay toggle shortcut in the menu.
+
+    **`AppUpdater.ts`** — Wraps `electron-updater`. Checks for new releases on GitHub and downloads updates in the background. Communicates update state to the renderer via `MAIN->CLIENT::updater-state` events.
+
+    **`RemoteLogger.ts`** — Sends structured log lines to the renderer via `MAIN->CLIENT::log-entry` so they appear in the client-log widget.
+
+    **`vision/`** — Runs Tesseract OCR compiled to WebAssembly. Used for the `ocr-text` shortcut action (e.g., reading Heist gem levels from the screen).
+
+    **`host-files/GameConfig.ts`** — Reads and watches the PoE `production_Config.ini` for language and league settings.
+
+    **`host-files/GameLogWatcher.ts`** — Tails the PoE `Client.txt` log file and forwards new lines to the renderer via `MAIN->CLIENT::game-log`.
+  </Tab>
+</Tabs>
+
+## Renderer process (`renderer/src/`)
+
+The renderer entry point is `renderer/src/main.ts`. It initialises configuration, i18n, game-data assets, and the IPC host connection before mounting the root Vue app.
+
+<CardGroup cols={2}>
+  <Card title="price-check/" icon="tag">
+    The price check widget. Sends item data to the Path of Exile trade API (via the main process proxy) and renders results with live-search controls, bulk price statistics, and ApexCharts graphs.
+  </Card>
+  <Card title="map-check/" icon="map">
+    Parses map modifier text and classifies each modifier as dangerous, neutral, or desirable based on configurable rules. Displayed as an overlay when entering a map.
+  </Card>
+  <Card title="overlay/" icon="layer-group">
+    The root overlay component and widget system. Manages widget Z-order, drag-to-position, and the exclusive widget pattern (only one large widget visible at a time).
+  </Card>
+  <Card title="settings/" icon="gear">
+    Full settings UI: shortcut configuration, widget layout, trade API preferences, and display options. Settings are serialised to JSON and synced to the main process via `CLIENT->MAIN::save-config`.
+  </Card>
+  <Card title="stash-search/" icon="magnifying-glass">
+    Accepts a search string from a hotkey action and sends it to the in-game stash search box by injecting keystrokes through the main process.
+  </Card>
+  <Card title="client-log/" icon="terminal">
+    Displays lines received from `GameLogWatcher` in the main process. Useful for watching party invites and trade messages without alt-tabbing.
+  </Card>
+  <Card title="parser/" icon="file-code">
+    Pure TypeScript item text parser. Converts the multi-line clipboard text that PoE copies when you press Ctrl+C over an item into a structured object used by price-check and other widgets.
+  </Card>
+  <Card title="stopwatch/ & item-search/" icon="clock">
+    Auxiliary widgets: a configurable stopwatch for timed content and an item search helper for bulk comparisons.
+  </Card>
+</CardGroup>
+
+## IPC layer (`ipc/`)
+
+The `ipc/types.ts` file is the contract between main and renderer. It defines every event name and its payload shape. Event names encode direction:
+
+| Prefix | Meaning |
+|---|---|
+| `MAIN->CLIENT::` | Main process broadcasts to all connected renderer clients |
+| `MAIN->OVERLAY::` | Main process targets only the overlay window |
+| `CLIENT->MAIN::` | Renderer sends a command to the main process |
+| `OVERLAY->MAIN::` | Overlay window sends a command to the main process |
+
+Key events:
+
+```typescript
+// Renderer pushes updated user config to main on every settings save
+type IpcHostConfig = Event<'CLIENT->MAIN::update-host-config', HostConfig>
+
+// Main pushes clipboard item text after a copy-item hotkey fires
+type IpcItemText = Event<'MAIN->CLIENT::item-text', {
+  target: string
+  clipboard: string
+  item?: unknown
+  position: { x: number, y: number }
+  focusOverlay: boolean
+}>
+
+// Main notifies renderer of auto-updater state changes
+type IpcUpdaterState = Event<'MAIN->CLIENT::updater-state', UpdateInfo>
+```
+
+<Note>
+Both `main/` and `renderer/` import from the same `ipc/` directory using path aliases. Neither package publishes `ipc/` as an npm dependency — it is referenced directly by relative path, keeping the types in sync without a build step.
+</Note>
+
+## Data flow: price check
+
+To illustrate how the layers interact, here is the lifecycle of a single price-check request:
+
+<Steps>
+  <Step title="Hotkey fires">
+    The user presses the configured price-check shortcut. `uiohook-napi` captures the key event in the main process before it reaches the game.
+  </Step>
+  <Step title="Clipboard read">
+    `Shortcuts.ts` triggers a `copy-item` action. `HostClipboard.ts` simulates Ctrl+C and reads the resulting clipboard text.
+  </Step>
+  <Step title="IPC event sent">
+    The main process emits a `MAIN->CLIENT::item-text` event over the WebSocket, including the raw clipboard string and the cursor position.
+  </Step>
+  <Step title="Parser runs">
+    The renderer's `parser/` module converts the clipboard text into a structured item object (base type, mods, sockets, etc.).
+  </Step>
+  <Step title="Trade API query">
+    `price-check/` builds a search query and sends it to the PoE trade API. The HTTP request is routed through the main process proxy to bypass CORS and attach the session cookie.
+  </Step>
+  <Step title="Results rendered">
+    The renderer displays price statistics, individual listings, and a distribution chart inside the overlay window.
+  </Step>
+</Steps>

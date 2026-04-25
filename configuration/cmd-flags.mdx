@@ -1,0 +1,144 @@
+---
+title: "Command-line flags for launching Awakened PoE Trade"
+description: "Reference for every APT command-line flag: disable the overlay window, fix the local server port, or prevent automatic update downloads."
+---
+
+APT accepts command-line flags that change how the application starts up. These flags are useful in non-standard setups — for example, running APT without its overlay window on Linux, fixing the local server to a known port, or preventing the app from downloading updates automatically. Because APT is built on Electron, it also inherits every flag that Electron and Chromium support.
+
+## Passing flags to APT
+
+<Tabs>
+  <Tab title="Windows shortcut">
+    <Steps>
+      <Step title="Find the APT shortcut">
+        Right-click the **Awakened PoE Trade** shortcut on your desktop or in the Start menu and choose **Properties**.
+      </Step>
+      <Step title="Edit the Target field">
+        In the **Target** field, add your flags after the closing quote of the executable path.
+
+        ```text
+        "C:\...\Awakened PoE Trade.exe" --no-updates
+        ```
+      </Step>
+      <Step title="Apply and relaunch">
+        Click **OK**, then launch APT using that shortcut. The flags are applied on every subsequent launch through that shortcut.
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="Terminal">
+    Navigate to the directory where APT is installed and run the executable directly with your flags:
+
+    ```bash
+    "./Awakened PoE Trade" --no-updates
+    ```
+
+    On Windows (Command Prompt):
+
+    ```cmd
+    "Awakened PoE Trade.exe" --no-updates
+    ```
+
+    Multiple flags can be combined in a single command:
+
+    ```bash
+    "./Awakened PoE Trade" --no-overlay --listen=0.0.0.0:7777
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## Available flags
+
+### `--no-overlay`
+
+Disables the creation of the overlay window entirely. APT still starts its built-in local server and you can access the interface through a web browser instead.
+
+```text
+"Awakened PoE Trade.exe" --no-overlay
+```
+
+<Note>
+  This flag is primarily useful for Linux users who run APT in browser mode. When the overlay window is disabled, hotkey interception also does not function — all interaction happens through the browser interface.
+</Note>
+
+---
+
+### `--listen=[host][:port]`
+
+Changes the host address and/or port that APT's built-in server binds to. By default, APT listens on `localhost` with a randomly chosen port, which means the browser URL changes each time you launch the app and cannot be bookmarked reliably.
+
+Use this flag to pin a specific port, change the host, or both.
+
+<AccordionGroup>
+  <Accordion title="Fix the port only">
+    ```text
+    "Awakened PoE Trade.exe" --listen=:7777
+    ```
+
+    APT listens on `localhost:7777`. You can now bookmark `http://localhost:7777` in your browser.
+  </Accordion>
+  <Accordion title="Listen on all interfaces (VPN fix)">
+    ```text
+    "Awakened PoE Trade.exe" --listen=0.0.0.0
+    ```
+
+    APT binds to all network interfaces. Use this if you have a VPN client that cannot connect to `localhost` or `127.0.0.1`. After setting this flag, connect from the browser using the VPN-assigned IP address.
+  </Accordion>
+  <Accordion title="Fix both host and port">
+    ```text
+    "Awakened PoE Trade.exe" --listen=0.0.0.0:7777
+    ```
+
+    APT listens on all interfaces at port `7777`. This is the most explicit form and guarantees a stable URL regardless of VPN configuration.
+  </Accordion>
+</AccordionGroup>
+
+<Warning>
+  Binding to `0.0.0.0` exposes the APT interface to all devices on your local network. Only use this flag if you have a specific need for it, such as a VPN connectivity problem.
+</Warning>
+
+---
+
+### `--no-updates`
+
+Disables automatic downloading and installation of updates. APT will not check for new releases or install them in the background when this flag is active.
+
+```text
+"Awakened PoE Trade.exe" --no-updates
+```
+
+<Note>
+  When `--no-updates` is set, you are responsible for keeping APT up to date manually. New releases are published on the [GitHub releases page](https://github.com/SnosMe/awakened-poe-trade/releases). Running an outdated version can cause pricing data to be inaccurate if the trade site API changes.
+</Note>
+
+---
+
+## Electron and Chromium flags
+
+APT is built on [Electron](https://www.electronjs.org/), which in turn uses Chromium. This means APT accepts all flags that Electron and Chromium support in addition to the APT-specific ones listed above.
+
+Refer to the official Electron documentation for the full list of supported switches:
+
+<CardGroup cols={2}>
+  <Card title="Electron command-line switches" icon="electron" href="https://www.electronjs.org/docs/latest/api/command-line-switches">
+    Official reference for all flags Electron adds on top of Chromium.
+  </Card>
+  <Card title="Chromium command-line flags" icon="chrome" href="https://peter.sh/experiments/chromium-command-line-switches/">
+    Community-maintained list of all Chromium switches, many of which work in Electron.
+  </Card>
+</CardGroup>
+
+<Tip>
+  A common Chromium flag used with Electron apps is `--disable-gpu`, which can help on systems with GPU driver issues that cause rendering artifacts in the overlay window.
+</Tip>
+
+---
+
+## Flag summary
+
+| Flag | Purpose |
+|---|---|
+| `--no-overlay` | Disable the overlay window; use browser-only mode. |
+| `--listen=[host][:port]` | Set a fixed server address or port. |
+| `--no-updates` | Disable automatic update downloads and installs. |

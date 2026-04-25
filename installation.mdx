@@ -1,0 +1,153 @@
+---
+title: "Installing Awakened PoE Trade on Windows and Linux"
+description: "System requirements, download options, and step-by-step setup instructions for Awakened PoE Trade on Windows 10+ and Linux AppImage environments."
+---
+
+Awakened PoE Trade is distributed as a Windows installer (with automatic updates), a Windows portable executable, and a Linux AppImage. Pick the package that matches your operating system and follow the steps below to get up and running.
+
+<Warning>
+  Download APT only from the official GitHub releases page at `https://github.com/SnosMe/awakened-poe-trade/releases`. Any other mirrors are not known to the developer and may be unsafe.
+</Warning>
+
+## System requirements
+
+Before installing, confirm your setup meets these requirements.
+
+**Path of Exile display mode**
+
+| Mode | Supported |
+|------|-----------|
+| Windowed Fullscreen | Yes |
+| Windowed | Yes |
+| Fullscreen (exclusive) | No |
+
+**Path of Exile client language**
+
+| Language | Supported |
+|----------|-----------|
+| English | Yes |
+| Russian | Yes |
+| Portuguese, Thai, French, German, Spanish, Korean | No |
+
+**Operating system**
+
+- Windows 10 or later
+- Linux (any distribution that can run AppImage files)
+
+<Warning>
+  APT is **not compatible with GeForce Now or any other cloud gaming service** that does not forward clipboard data to the local machine.
+</Warning>
+
+## Download options
+
+| Package | Auto-updates | Startup time | Notes |
+|---------|-------------|--------------|-------|
+| Windows installer (`.exe` setup) | Yes | Fast | Recommended for most users |
+| Windows portable (`.exe`) | No | Slower | No installation needed; update manually |
+| Linux AppImage | Yes | n/a | Mark as executable before running |
+
+Find all downloads on the [GitHub releases page](https://github.com/SnosMe/awakened-poe-trade/releases). The current version is **3.28.104**.
+
+<Note>
+  APT is an unsigned application. Windows and macOS will show a security warning the first time you open it. The steps below explain how to bypass this prompt.
+</Note>
+
+## Installation steps
+
+<Tabs>
+  <Tab title="Windows (installer)">
+    <Steps>
+      <Step title="Download the installer">
+        Go to the [GitHub releases page](https://github.com/SnosMe/awakened-poe-trade/releases) and download the file named `Awakened-PoE-Trade-Setup-<version>.exe`.
+      </Step>
+      <Step title="Bypass the Windows security prompt">
+        Because APT is unsigned, Windows SmartScreen will warn you. Click **More info**, then click **Run anyway** to proceed.
+      </Step>
+      <Step title="Complete the installer">
+        Follow the installer prompts. APT installs to your user profile by default — no Administrator rights are required for the installation itself.
+      </Step>
+      <Step title="Launch APT">
+        Open Awakened PoE Trade from the Start menu or desktop shortcut. The application starts in the system tray and waits for Path of Exile to be running.
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="Windows (portable)">
+    <Steps>
+      <Step title="Download the portable executable">
+        Go to the [GitHub releases page](https://github.com/SnosMe/awakened-poe-trade/releases) and download the file named `Awakened-PoE-Trade-<version>.exe`.
+      </Step>
+      <Step title="Bypass the Windows security prompt">
+        Right-click the downloaded file and select **Properties**. At the bottom of the General tab, check **Unblock**, then click **OK**. Alternatively, click **More info → Run anyway** when SmartScreen appears.
+      </Step>
+      <Step title="Run the executable">
+        Double-click the `.exe` file to launch APT. No installation is performed; the application runs directly from the file. Because this is the portable version, you must download a new `.exe` manually when a new version is released.
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="Linux (AppImage)">
+    <Steps>
+      <Step title="Download the AppImage">
+        Go to the [GitHub releases page](https://github.com/SnosMe/awakened-poe-trade/releases) and download the file named `Awakened-PoE-Trade-<version>.AppImage`.
+      </Step>
+      <Step title="Make it executable">
+        Open a terminal and run:
+        ```bash
+        chmod +x Awakened-PoE-Trade-<version>.AppImage
+        ```
+      </Step>
+      <Step title="Run the AppImage">
+        Launch it from your file manager or from the terminal:
+        ```bash
+        ./Awakened-PoE-Trade-<version>.AppImage
+        ```
+        APT will start and attach to your Path of Exile window automatically when the game is running.
+      </Step>
+      <Step title="Optional: disable the overlay window">
+        Linux users running APT via a browser interface can pass the `--no-overlay` flag to skip creating the overlay window entirely:
+        ```bash
+        ./Awakened-PoE-Trade-<version>.AppImage --no-overlay
+        ```
+      </Step>
+    </Steps>
+  </Tab>
+</Tabs>
+
+## Administrator rights
+
+APT does not require Administrator rights to run under normal circumstances.
+
+<Warning>
+  If you launch Path of Exile **as Administrator**, Windows security boundaries prevent APT from accessing the PoE window unless APT is also running as Administrator. Right-click the APT executable and select **Run as administrator** in that case.
+</Warning>
+
+## Command-line options
+
+APT inherits all Electron/Chromium command-line flags and adds a few of its own:
+
+<AccordionGroup>
+  <Accordion title="--no-overlay">
+    Disables creation of the overlay window completely. Useful for Linux users running APT through the browser interface.
+
+    ```bash
+    ./Awakened-PoE-Trade.AppImage --no-overlay
+    ```
+  </Accordion>
+  <Accordion title="--listen=[host][:port]">
+    Changes the listening address for the built-in local server. Useful if a VPN client blocks connections to the default local address. Pass `--listen=0.0.0.0` to bind on all interfaces. By default the server picks a random port, so browser bookmarks will not persist between restarts — set a fixed port here to make them stable.
+
+    ```bash
+    ./Awakened-PoE-Trade.AppImage --listen=0.0.0.0:7777
+    ```
+  </Accordion>
+  <Accordion title="--no-updates">
+    Disables automatic downloading and installation of updates.
+
+    ```bash
+    ./Awakened-PoE-Trade.AppImage --no-updates
+    ```
+  </Accordion>
+</AccordionGroup>
+
+<Tip>
+  Once APT is installed, head to the [quick start guide](/quick-start) to learn the default hotkeys and understand how to do your first price check.
+</Tip>

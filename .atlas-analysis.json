@@ -1,0 +1,91 @@
+{
+  "projectType": "saas",
+  "projectName": "Awakened PoE Trade",
+  "projectDescription": "A free, open-source Electron desktop overlay for Path of Exile that enables instant item price checking, map evaluation, and trade automation via hotkeys.",
+  "theme": "almond",
+  "primaryColor": "#af6025",
+  "lightColor": "#f5e6d3",
+  "darkColor": "#1a0f00",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Getting Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quick-start"
+            ]
+          },
+          {
+            "group": "Features",
+            "pages": [
+              "features/price-check",
+              "features/map-check",
+              "features/overlay-widgets",
+              "features/stash-search",
+              "features/chat-commands",
+              "features/ocr"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "configuration/settings",
+              "configuration/hotkeys",
+              "configuration/cmd-flags"
+            ]
+          },
+          {
+            "group": "Troubleshooting",
+            "pages": [
+              "troubleshooting/common-issues",
+              "troubleshooting/nothing-happens",
+              "troubleshooting/no-item-mods",
+              "troubleshooting/faq"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Development",
+        "groups": [
+          {
+            "group": "Contributing",
+            "pages": [
+              "development/overview",
+              "development/architecture",
+              "development/building"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Instant item price checking with Ctrl+D hotkey using Path of Exile Trade API",
+    "Smart stat filter detection with pseudo-stat grouping for accurate searches",
+    "Map modifier checker with configurable dangerous mod highlighting",
+    "Overlay widget system with draggable, customizable widgets",
+    "Stash search widget for quickly highlighting items across tabs",
+    "Chat command automation with @last whisper substitution",
+    "OCR-based item reading via Tesseract for edge cases",
+    "Price prediction integration via poeprices.info",
+    "Bulk trade support for currency and fragment exchanges",
+    "Auto-updater with optional portable/no-update mode"
+  ],
+  "publicApiSurface": [
+    "--no-overlay (CLI flag: disable overlay window)",
+    "--listen=[host][:port] (CLI flag: change built-in server address)",
+    "--no-updates (CLI flag: disable automatic updates)",
+    "Ctrl+D: price check item under cursor",
+    "Ctrl+Alt+D: price check (locked window)",
+    "Alt+W: open item on Wiki",
+    "Shift+Space: toggle overlay/widget menu",
+    "F5: go to hideout (chat command hotkey)",
+    "F9: exit to character selection (chat command hotkey)",
+    "Ctrl+MouseWheel: scroll stash tabs"
+  ]
+}

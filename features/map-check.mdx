@@ -1,0 +1,80 @@
+---
+title: "Map Check: evaluate map modifiers before you enter"
+description: "Configure warning rules so APT highlights dangerous map affixes — elemental reflect, no mana regeneration, and more — before you enter a map."
+---
+
+Map Check lets you evaluate a map's modifier list before you commit to running it. When you trigger the map check hotkey while hovering over a map, APT reads the item from your clipboard, matches each modifier against your configured rules, and displays a colour-coded summary so you can decide whether to roll the map, sell it, or run it as-is.
+
+## How it works
+
+APT compares each modifier text on the map against your list of `MapCheckStat` entries. Each entry pairs a **matcher string** with a **decision** that encodes your preferred warning level for up to three saved profiles. The decision is stored as a three-character string where each character represents a profile slot:
+
+| Character | Meaning |
+|---|---|
+| `-` | No opinion (modifier is not highlighted) |
+| `s` | Seen (acknowledged, not highlighted) |
+| `d` | Deadly — the modifier is dangerous |
+| `w` | Warning — the modifier is notable but manageable |
+| `g` | Good — the modifier is beneficial |
+
+The map check display uses the profile you have selected in the **Maps** section of Settings.
+
+## Triggering map check
+
+Map check does not have a default hotkey. Assign one in **Settings → Hotkeys** to avoid conflicts with your other keybinds.
+
+<Steps>
+  <Step title="Open settings">
+    Press `Shift + Space` to open the overlay menu, then click the gear icon to open **Settings**.
+  </Step>
+  <Step title="Navigate to Hotkeys">
+    Select the **Hotkeys** section from the settings sidebar.
+  </Step>
+  <Step title="Assign a hotkey">
+    Click the hotkey field next to **Map Check** and press the key combination you want to use.
+  </Step>
+</Steps>
+
+## Configuring modifier rules
+
+Each rule in the **Maps** settings section is a `MapCheckStat` with two fields:
+
+- **Matcher** — a string that is compared against the modifier text on the map. This uses the same stat matching system (`STAT_BY_MATCH_STR_V2`) that APT uses for trade filters, so the matcher must correspond to a recognised stat string.
+- **Decision** — the three-character profile decision string described above.
+
+You can cycle through decision levels by clicking the modifier in the map check panel. The order is: unset → deadly → warning → good → seen.
+
+### Multiple profiles
+
+APT stores three independent profiles in each decision string. If you play different build archetypes — for example, a melee character that cannot handle elemental reflect, and a spell caster that can — you can configure separate profiles for each. Switch between profiles in the **Maps** settings page without losing your other configurations.
+
+<Tip>
+  Use the **Show new stats** option to surface map modifiers that APT has seen on your maps but that you have not yet assigned a decision to. This makes it easy to build out your rule list over time.
+</Tip>
+
+## Common modifier decisions
+
+The specific modifiers that matter depend on your build, but some are dangerous for most characters:
+
+<CardGroup cols={2}>
+  <Card title="Deadly for most builds" icon="skull">
+    Elemental Reflect, Physical Reflect, No Mana Regeneration (for mana-dependent builds), Cannot Leech Life, Monsters have Chance to Avoid Ailments (for ailment builds).
+  </Card>
+  <Card title="Contextually dangerous" icon="triangle-exclamation">
+    Monsters are Hexproof (for curse builds), Reduced Effect of Curses, Monsters have Increased Critical Strike Chance, Reduced Player Defences.
+  </Card>
+  <Card title="Usually manageable" icon="circle-exclamation">
+    Monsters deal extra Elemental Damage, Monsters have increased Area of Effect, Monsters cannot be Slowed, Monsters have increased Life.
+  </Card>
+  <Card title="Generally good" icon="circle-check">
+    Players have increased Item Quantity, Players have increased Item Rarity, Monsters drop additional Currency, Monsters have increased Pack Size.
+  </Card>
+</CardGroup>
+
+<Warning>
+  If a modifier in your rule list is marked as outdated (the `Outdated` tag), it means the matcher string no longer matches any known stat in the current game data. Review and update outdated entries when APT is updated for a new Path of Exile version.
+</Warning>
+
+## Outdated rules
+
+APT marks a rule as outdated when `STAT_BY_MATCH_STR_V2(matcher)` returns `null` — meaning the matcher string no longer resolves to a known game stat. This typically happens after a Path of Exile patch renames or removes modifiers. Outdated rules with a colour-coded decision (anything other than `-` or `s`) are flagged so you can update or remove them.

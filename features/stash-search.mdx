@@ -1,0 +1,72 @@
+---
+title: "Stash Search: highlight items across stash tabs instantly"
+description: "The Stash Search widget highlights matching items in your open PoE stash as you type, with saved entries and optional per-entry hotkeys."
+---
+
+The Stash Search widget places a persistent search bar on your overlay that highlights items in your stash tabs as you type. Instead of scrolling through dozens of tabs trying to remember where a specific item is, you type a search term and the game dims every item that does not match — the same behaviour as the in-game stash search, but controlled from the APT overlay with saved entries and optional hotkeys.
+
+## Adding the widget
+
+<Steps>
+  <Step title="Open the overlay menu">
+    Press `Shift + Space` to open the overlay widget menu bar.
+  </Step>
+  <Step title="Add a Stash Search widget">
+    Click the **Add** button next to Stash Search in the menu. A new widget instance appears on screen.
+  </Step>
+  <Step title="Position the widget">
+    Drag the widget to a convenient location. Most players place it near the stash panel so it is close at hand while browsing.
+  </Step>
+  <Step title="Open widget settings">
+    Click the edit icon on the widget in the overlay menu to configure it.
+  </Step>
+</Steps>
+
+## Widget configuration
+
+The `StashSearchWidget` stores its configuration with the following structure:
+
+| Property | Description |
+|---|---|
+| `anchor` | Screen position (`pos`, `x`, `y`) — where the widget is placed |
+| `enableHotkeys` | When `true`, each saved search entry's assigned hotkey is active |
+| `entries` | Array of named search entries, each with a `name`, `text`, and optional `hotkey` |
+
+### Search entries
+
+Each entry in the `entries` array represents one saved search:
+
+- **Name** — a short label displayed on the widget button or in the entry list.
+- **Text** — the search string that is sent to the stash. This is the same text you would type into the in-game stash search box.
+- **Hotkey** — an optional key combination that triggers this search immediately without opening the widget. Set to `null` to disable the hotkey for that entry.
+
+You can add as many entries as you need. Common uses include searches for crafting bases, specific currency types, or items you are actively trading.
+
+## Enabling hotkeys
+
+Set `enableHotkeys: true` in the widget settings to activate per-entry hotkeys. When a hotkey is pressed, APT sends the corresponding search text to the stash search box without requiring you to click into the overlay widget. This is useful when you frequently look for the same item categories.
+
+<Tip>
+  Give each saved search a short, memorable name and assign it a function key (e.g., `F1`, `F2`) for the fastest possible access without conflicting with APT's default hotkeys on `F5` and `F9`.
+</Tip>
+
+<Note>
+  Stash Search works by interacting with the in-game stash UI. The stash panel must be open in Path of Exile for the search to highlight items. If the stash is closed, the search text is queued and applied when you open the stash.
+</Note>
+
+## Use cases
+
+<CardGroup cols={2}>
+  <Card title="Locate crafting bases" icon="hammer">
+    Save searches for item level ranges or base types you are crafting with. Type the base name to find it instantly across all tabs.
+  </Card>
+  <Card title="Find specific currency" icon="coins">
+    Keep a saved search for currency items you trade frequently, such as Exalted Orbs or Divine Orbs, to jump straight to the right tab.
+  </Card>
+  <Card title="Sort items for trade" icon="arrow-right-arrow-left">
+    When preparing a bulk trade, search for the item name to quickly gather all copies from your stash without hunting tab-by-tab.
+  </Card>
+  <Card title="Track league mechanics" icon="list-check">
+    Save searches for league-specific items — essences, fossils, scarabs — so you can review your inventory at a glance.
+  </Card>
+</CardGroup>
